@@ -1,0 +1,37 @@
+{
+  "name": "trueink",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "TrueInk: open-source, tokenless Proof of Builder scanner and no-code fair-launch studio for Ink.",
+  "homepage": "https://trueink.xyz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trueinkxyz/trueink.git"
+  },
+  "scripts": {
+    "compile": "node scripts/compile.mjs",
+    "test": "node scripts/compile.mjs && node --test contracts/test/trueink.test.mjs contracts/test/listing-auth.test.mjs",
+    "dev": "next dev --port 3000",
+    "build": "node scripts/compile.mjs && next build && node scripts/migrate.mjs",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "ganache": "^7.9.2",
+    "next": "^15.5.9",
+    "pg": "^8.16.3",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "solc": "^0.8.28",
+    "viem": "^2.43.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.2",
+    "@types/pg": "^8.16.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
+  }
+}
