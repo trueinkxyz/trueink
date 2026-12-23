@@ -27,7 +27,7 @@ export default function McpPage() {
           <tr><td className="mono">trueink_leaderboard</td><td>optional <span className="mono">limit</span>, optional <span className="mono">network</span></td></tr>
         </tbody>
       </table>
-      <p>The previous <span className="mono">inkproof_score_token</span> and <span className="mono">inkproof_leaderboard</span> names remain accepted as aliases.</p>
+      <p>Leaderboard rows use <span className="mono">trueink_launched</span>. See the <a href="/api">API documentation</a> for REST routes, badges, and webhook setup.</p>
       <h2 style={{ marginTop: 28 }}>Cursor, Claude, or Grok Bot</h2>
       <p>Use the HTTP URL of this deployment. Relative path <span className="mono">/api/mcp</span> works on the current host.</p>
       <pre>{cursor}</pre>

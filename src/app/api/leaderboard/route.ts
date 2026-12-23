@@ -43,6 +43,17 @@ export async function GET(request: Request) {
     params,
   );
   return NextResponse.json({
-    items: rows.map((row) => ({ ...row, trueink_launched: row.inkproof_launched })),
+    items: rows.map((row) => ({
+      network: row.network,
+      address: row.address,
+      name: row.name,
+      symbol: row.symbol,
+      score: row.score,
+      trueink_launched: row.inkproof_launched,
+      verified_source: row.verified_source,
+      zero_bundle_flags: row.zero_bundle_flags,
+      wallet_age_days: row.wallet_age_days,
+      scanned_at: row.scanned_at,
+    })),
   });
 }

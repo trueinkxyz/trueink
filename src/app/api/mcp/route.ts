@@ -42,6 +42,32 @@ const TOOLS = [
   },
 ];
 
+type LeaderboardRow = {
+  network: string;
+  address: string;
+  name: string | null;
+  symbol: string | null;
+  score: number;
+  inkproof_launched: boolean;
+  verified_source: boolean;
+  zero_bundle_flags: boolean;
+  wallet_age_days: number | null;
+};
+
+function publicLeaderboardRow(row: LeaderboardRow) {
+  return {
+    network: row.network,
+    address: row.address,
+    name: row.name,
+    symbol: row.symbol,
+    score: row.score,
+    trueink_launched: row.inkproof_launched,
+    verified_source: row.verified_source,
+    zero_bundle_flags: row.zero_bundle_flags,
+    wallet_age_days: row.wallet_age_days,
+  };
+}
+
 export async function GET() {
   return NextResponse.json({
     name: "trueink",
@@ -94,19 +120,20 @@ export async function POST(request: Request) {
       const limit = Math.min(50, Math.max(1, Number(args.limit ?? 10) || 10));
       const network = args.network === "mainnet" || args.network === "sepolia" ? args.network : null;
       const rows = network
-        ? await sql(
+        ? await sql<LeaderboardRow>(
             `select network, address, name, symbol, score, inkproof_launched, verified_source, zero_bundle_flags, wallet_age_days
              from scans where network = $1 order by score desc, scanned_at desc limit $2`,
             [network, limit],
           )
-        : await sql(
+        : await sql<LeaderboardRow>(
             `select network, address, name, symbol, score, inkproof_launched, verified_source, zero_bundle_flags, wallet_age_days
              from scans order by score desc, scanned_at desc limit $1`,
             [limit],
           );
+      const items = rows.map(publicLeaderboardRow);
       return ok(body.id, {
-        content: [{ type: "text", text: JSON.stringify({ items: rows }, null, 2) }],
-        structuredContent: { items: rows },
+        content: [{ type: "text", text: JSON.stringify({ items }, null, 2) }],
+        structuredContent: { items },
       });
     }
     return fail(body.id, -32602, "Unknown tool");

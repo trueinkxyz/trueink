@@ -20,9 +20,13 @@ Paste an Ink Mainnet or Ink Sepolia ERC-20 address. TrueInk scores the token fro
 
 The result is a 0–100 Builder Score with flags. Scores are evidence summaries, not investment advice.
 
+The homepage also lists **New on Ink**: recently verified or recently active ERC-20 tokens from the public Ink Mainnet explorer. If the explorer is unreachable, the section shows an unavailable state.
+
+Token reports include a dynamic Open Graph image at `https://trueink.xyz/api/og/token/<address>` and a **Share report on X** link.
+
 ## 4-step no-code fair launchpad
 
-The launch studio at `/launch` deploys compiled `TrueInkToken` bytecode from the builder's own wallet. The server never holds a private key.
+The launch studio at `/launch` deploys compiled `TrueInkToken` bytecode from the builder's own wallet. The server never holds a private key. Ink Sepolia is the default test network.
 
 1. **Project** — name, symbol, supply, description, links, and optional artwork
 2. **Guardrails** — max wallet, anti-snipe cooldown, planned LP lock days, optional renounce
@@ -44,7 +48,11 @@ Registration is accepted only after the server recovers the signer and confirms 
 
 Compiler settings: Solidity 0.8.28, optimizer 200 runs, `viaIR`, `evmVersion` paris.
 
-## Public MCP endpoint
+The contracts are MIT licensed and have not yet undergone an independent third-party audit. See `/methodology#audit`.
+
+## Public API
+
+Documentation: [https://trueink.xyz/api](https://trueink.xyz/api)
 
 Read-only JSON-RPC 2.0 over HTTP POST:
 
@@ -55,9 +63,24 @@ https://trueink.xyz/api/mcp
 Tools:
 
 - `trueink_score_token` — score one token (`address`, optional `network`)
-- `trueink_leaderboard` — read recent scans (`limit`, optional `network`)
+- `trueink_leaderboard` — read recent scans (`limit`, optional `network`). Rows include `trueink_launched`.
+
+Embeddable badge:
+
+```text
+https://trueink.xyz/api/badge/<address>
+```
 
 The endpoint never asks for a private key and never submits a transaction.
+
+## Telegram webhook
+
+`POST /api/telegram` scores an Ink Mainnet address from a bot message and replies with the live score. Configure these host environment variables:
+
+- `TRUEINK_TG_BOT_TOKEN`
+- `TELEGRAM_WEBHOOK_SECRET`
+
+If either variable is unset, the route returns HTTP 503 and does not score tokens or call Telegram.
 
 ## Networks
 

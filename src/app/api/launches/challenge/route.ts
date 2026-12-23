@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { normalizeAddress, parseNetwork } from "@/lib/chains";
 import { allow, clientKey } from "@/lib/limit";
 import { issueChallenge } from "@/lib/launch-auth";
+import { openChallengeCount, pruneLaunchChallenges, tooManyOpenChallenges } from "@/lib/challenges";
 import { decodeString, rpc } from "@/lib/rpc";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,11 @@ export async function POST(request: Request) {
   }
   if (tag !== "TrueInkToken/1") {
     return NextResponse.json({ error: "That contract does not report the TrueInkToken tag." }, { status: 400 });
+  }
+
+  await pruneLaunchChallenges();
+  if (tooManyOpenChallenges(await openChallengeCount(network, address))) {
+    return NextResponse.json({ error: "Too many unused registration challenges for this token." }, { status: 429 });
   }
 
   const challenge = await issueChallenge(network, address);

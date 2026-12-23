@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { normalizeAddress, parseNetwork } from "@/lib/chains";
 import { sql } from "@/lib/db";
 import { verifyLaunchSignature } from "@/lib/launch-auth";
+import { pruneLaunchChallenges } from "@/lib/challenges";
 import { allow, clientKey } from "@/lib/limit";
 import { artworkDigest, listingFromInput } from "@/lib/listing";
 import { decodeString, rpc } from "@/lib/rpc";
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Name and symbol are required." }, { status: 400 });
   }
 
+  await pruneLaunchChallenges();
   const verified = await verifyLaunchSignature({
     network,
     address,
@@ -113,6 +115,7 @@ export async function POST(request: Request) {
     ],
   );
 
+  await pruneLaunchChallenges();
   const scan = await scanToken(network, address, { fresh: true });
   return NextResponse.json({ ok: true, scan });
 }
