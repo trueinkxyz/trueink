@@ -1,35 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { normalizeAddress } from "@/lib/chains";
 import { allow, clientKey } from "@/lib/limit";
-import { deductionsFromScan, riskLabel } from "@/lib/report-view";
+import { deductionsFromScan } from "@/lib/report-view";
 import { scanToken } from "@/lib/scan";
+import { handleTelegramUpdate, readTelegramEnv, registerTelegramWebhook, secretsMatch } from "@/lib/telegram.mjs";
 
 export const dynamic = "force-dynamic";
 
-function configured(): { token: string; secret: string } | null {
-  const token = process.env.TRUEINK_TG_BOT_TOKEN?.trim() ?? "";
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() ?? "";
-  if (!token || !secret) return null;
-  return { token, secret };
-}
-
-function secretsMatch(provided: string, expected: string): boolean {
-  const left = Buffer.from(provided);
-  const right = Buffer.from(expected);
-  if (left.length !== right.length) {
-    timingSafeEqual(right, right);
-    return false;
-  }
-  return timingSafeEqual(left, right);
-}
-
-function extractAddress(text: string): string | null {
-  const match = text.match(/0x[a-fA-F0-9]{40}/);
-  return match ? normalizeAddress(match[0]) : null;
-}
-
-async function sendMessage(token: string, chatId: number | string, text: string) {
+async function sendMessage(token: string, chatId: number, text: string) {
   const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -39,50 +16,49 @@ async function sendMessage(token: string, chatId: number | string, text: string)
   if (!response.ok) throw new Error("Telegram sendMessage failed");
 }
 
+export async function GET(request: Request) {
+  const configured = readTelegramEnv();
+  if (!configured) {
+    return NextResponse.json({ ok: false, error: "Telegram webhook not configured" }, { status: 503 });
+  }
+  if (!allow(`telegram-register:${clientKey(request)}`, 5, 60_000)) {
+    return NextResponse.json({ ok: false, error: "Rate limited" }, { status: 429 });
+  }
+  try {
+    const registered = await registerTelegramWebhook({ token: configured.token, secret: configured.secret });
+    const ok = registered.url === "https://trueink.xyz/api/telegram" && !registered.last_error_message;
+    return NextResponse.json({ ok, bot: { username: registered.username, id: registered.id }, webhook: registered }, { status: ok ? 200 : 502 });
+  } catch {
+    return NextResponse.json({ ok: false, error: "Telegram webhook registration failed" }, { status: 502 });
+  }
+}
+
 export async function POST(request: Request) {
-  const env = configured();
-  if (!env) {
+  const configured = readTelegramEnv();
+  if (!configured) {
     return NextResponse.json({ ok: false, error: "Telegram webhook not configured" }, { status: 503 });
   }
   if (!allow(`telegram:${clientKey(request)}`, 20, 60_000)) {
     return NextResponse.json({ ok: false, error: "Rate limited" }, { status: 429 });
   }
-  const provided = request.headers.get("x-telegram-bot-api-secret-token") || "";
-  if (!secretsMatch(provided, env.secret)) {
+  const headerSecret = request.headers.get("x-telegram-bot-api-secret-token") || "";
+  if (!secretsMatch(headerSecret, configured.secret)) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
-  let update: { message?: { chat?: { id?: number }; text?: string } };
+  let body: unknown;
   try {
-    update = await request.json();
+    body = await request.json();
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
   }
 
-  const chatId = update.message?.chat?.id;
-  const text = typeof update.message?.text === "string" ? update.message.text : "";
-  if (chatId == null) return NextResponse.json({ ok: true });
-
-  const address = extractAddress(text);
-  if (!address) {
-    await sendMessage(env.token, chatId, "Paste an Ink token address (0x followed by 40 hex characters).");
-    return NextResponse.json({ ok: true });
-  }
-
-  try {
-    const scan = await scanToken("mainnet", address);
-    const risk = riskLabel(scan.score);
-    const top = deductionsFromScan(scan)[0];
-    const lines = [
-      `${scan.symbol} · ${scan.name}`,
-      `${scan.score}/100 · ${risk.label}`,
-      top ? `Top deduction: ${top.delta} ${top.explanation}` : "No points were deducted on this scan.",
-      `https://trueink.xyz/token/${scan.address}`,
-    ];
-    await sendMessage(env.token, chatId, lines.join("\n"));
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Scan unavailable";
-    await sendMessage(env.token, chatId, `TrueInk could not score ${address}. ${message}`);
-  }
-  return NextResponse.json({ ok: true });
+  const result = await handleTelegramUpdate({
+    headerSecret,
+    body,
+    scan: (address: string) => scanToken("mainnet", address),
+    topDeduction: (scan: { address: string; score: number }) => deductionsFromScan(scan as Parameters<typeof deductionsFromScan>[0])[0] ?? null,
+    send: (chatId: number, text: string) => sendMessage(configured.token, chatId, text),
+  });
+  return NextResponse.json(result.body, { status: result.status });
 }

@@ -59,6 +59,9 @@ function Block({ title, value }: { title: string; value: string }) {
 export function ApiDocs() {
   return (
     <>
+      <p className="lede">
+        Platforms and aggregators should use the dedicated reference at <a href="/docs/integrations">/docs/integrations</a>.
+      </p>
       <h2>Public MCP</h2>
       <p className="lede">
         POST JSON-RPC 2.0 to <span className="mono">https://trueink.xyz/api/mcp</span>. Tools: <span className="mono">trueink_score_token</span> and <span className="mono">trueink_leaderboard</span>. Leaderboard rows use <span className="mono">trueink_launched</span>.
@@ -98,7 +101,7 @@ export function ApiDocs() {
 
       <h2 style={{ marginTop: 28 }}>Telegram webhook</h2>
       <p className="lede">
-        Set <span className="mono">TRUEINK_TG_BOT_TOKEN</span> and <span className="mono">TELEGRAM_WEBHOOK_SECRET</span> in the host environment, then point the bot webhook at <span className="mono">https://trueink.xyz/api/telegram</span> with the same secret token. If either variable is unset, the route returns HTTP 503 and does not score or send messages.
+        Set <span className="mono">TRUEINK_TG_BOT_TOKEN</span> in the host environment, then point the bot webhook at <span className="mono">https://trueink.xyz/api/telegram</span>. If <span className="mono">TELEGRAM_WEBHOOK_SECRET</span> is unset, TrueInk derives the webhook secret from the bot token. If the bot token is unset, the route returns HTTP 503 and does not score or send messages. <span className="mono">GET /api/telegram</span> registers that webhook when the bot token is present. Send <span className="mono">/start</span> or paste an Ink Mainnet ERC-20 address.
       </p>
     </>
   );

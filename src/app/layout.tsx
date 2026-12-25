@@ -40,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/leaderboard">Leaderboard</Link>
             <Link href="/methodology">Methodology</Link>
             <Link href="/api">API</Link>
+            <Link href="/docs/integrations">Integrations</Link>
             <Link href="/mcp">MCP</Link>
           </nav>
         </header>
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Scores are evidence summaries, not financial advice. There is no platform token and no presale.
           {" "}<Link href="/methodology">Read the scoring methodology</Link>.
           {" "}<Link href="/api">API</Link>.
+          {" "}<Link href="/docs/integrations">Integrations</Link>.
           {" "}<Link href="/methodology#audit">Audit and roadmap</Link>.
         </footer>
       </body>

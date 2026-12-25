@@ -85,6 +85,10 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .radar-grid { display: grid; gap: 12px; margin-top: 16px; }
 .api-block { margin: 14px 0 20px; }
 .api-block pre { margin-top: 8px; }
+.docs-table { overflow-x: auto; margin: 12px 0 18px; }
+.docs-table table { min-width: 720px; }
+.docs-table .mono { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
+article h3 { margin-top: 22px; }
 
 .workflow, .checks, .recent-cards { display: grid; gap: 12px; margin: 28px 0; }
 .step-card, .check-card, .scan-card, .sample-card {

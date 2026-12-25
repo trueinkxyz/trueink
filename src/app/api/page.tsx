@@ -11,6 +11,8 @@ export default function ApiPage() {
       </p>
       <ApiDocs />
       <p style={{ marginTop: 28 }}>
+        <Link href="/docs/integrations">Integrations reference</Link>
+        {" · "}
         <Link href="/methodology#audit">Audit and roadmap</Link>
         {" · "}
         <Link href="/mcp">MCP setup</Link>

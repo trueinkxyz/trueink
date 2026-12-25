@@ -50,6 +50,12 @@ Compiler settings: Solidity 0.8.28, optimizer 200 runs, `viaIR`, `evmVersion` pa
 
 The contracts are MIT licensed and have not yet undergone an independent third-party audit. See `/methodology#audit`.
 
+## Integrations
+
+Platform and aggregator reference: [https://trueink.xyz/docs/integrations](https://trueink.xyz/docs/integrations)
+
+`/integrations` redirects to that page. It documents Ink network metadata, the current contract and registry model, public endpoints, `trueink_launched`, rate limits, and contact details.
+
 ## Public API
 
 Documentation: [https://trueink.xyz/api](https://trueink.xyz/api)
@@ -75,12 +81,11 @@ The endpoint never asks for a private key and never submits a transaction.
 
 ## Telegram webhook
 
-`POST /api/telegram` scores an Ink Mainnet address from a bot message and replies with the live score. Configure these host environment variables:
+`POST /api/telegram` scores an Ink Mainnet address from a bot message and replies with the live score. Configure this host environment variable:
 
 - `TRUEINK_TG_BOT_TOKEN`
-- `TELEGRAM_WEBHOOK_SECRET`
 
-If either variable is unset, the route returns HTTP 503 and does not score tokens or call Telegram.
+If `TELEGRAM_WEBHOOK_SECRET` is unset, TrueInk derives the webhook secret from the bot token. If the bot token is unset, the route returns HTTP 503 and does not score tokens or call Telegram. `GET /api/telegram` registers `https://trueink.xyz/api/telegram` with Telegram when the bot token is present. Send `/start` or paste an Ink Mainnet ERC-20 address.
 
 ## Networks
 
